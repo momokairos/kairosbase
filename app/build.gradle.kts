@@ -40,7 +40,9 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.9.24"
+        // Kotlin 1.9.24 berpasangan dengan Compose Compiler 1.5.14
+        // (versi 1.9.24 untuk compiler TIDAK ADA — itu nomor versi Kotlin).
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
 }
 
