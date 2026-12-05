@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KairosBase" parent="android:Theme.Material.NoActionBar">
+        <!-- Tema Compose dipakai lewat KairosBaseTheme; style ini hanya
+             jembatan agar Manifest punya tema yang valid. -->
+    </style>
+</resources>

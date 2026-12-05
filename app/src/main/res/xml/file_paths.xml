@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Lampiran (termasuk video) yang disimpan LocalFileStorage. -->
+    <files-path name="attachments" path="attachments/" />
+    <!-- Berkas sementara (mis. unduhan dari Firebase Storage nanti). -->
+    <cache-path name="cache" path="." />
+</paths>

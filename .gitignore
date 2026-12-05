@@ -1,0 +1,15 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.keystore
+*.jks
+# Jangan pernah commit google-services.json (berisi kredensial Firebase).
+google-services.json
+app/google-services.json
