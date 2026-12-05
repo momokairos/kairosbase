@@ -59,8 +59,12 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    // Ikon-ikon extended (Chat, Mail, AttachFile, Group, PhotoCamera, Logout, Task, ...)
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.7.7")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
+    // kotlinx-serialization 1.6.3 = versi terakhir yang cocok dengan Kotlin 1.9.24
+    // (1.7.x butuh Kotlin 2.0+).
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

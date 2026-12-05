@@ -86,7 +86,7 @@ fun CleanupSettingsScreen(viewModel: KairosViewModel) {
                         )
                         Switch(
                             checked = settings.autoDelete,
-                            onCheckedChange = { save { it.copy(autoDelete = it) } },
+                            onCheckedChange = { checked -> save { it.copy(autoDelete = checked) } },
                         )
                     }
                     Text(
@@ -148,7 +148,7 @@ fun CleanupSettingsScreen(viewModel: KairosViewModel) {
                         )
                         Switch(
                             checked = settings.confirmBeforeDelete,
-                            onCheckedChange = { save { it.copy(confirmBeforeDelete = it) } },
+                            onCheckedChange = { checked -> save { it.copy(confirmBeforeDelete = checked) } },
                         )
                     }
                     Button(
