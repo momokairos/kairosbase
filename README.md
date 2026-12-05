@@ -12,17 +12,17 @@ Modelnya NaraBase (tab Chat + Tugas, moderator, tombol "Beri tugas").
   pesan/tugas lewat papan pesan aplikasi sendiri, berkas (termasuk video)
   disimpan DI APLIKASI — tidak ada kartu izin GitHub, tidak ada link Drive.
 
-## Fitur (v0.2)
+## Fitur (v0.3.0)
 
 | Layar | Isi |
 |---|---|
-| **Chat** | Daftar ruang chat (grup Tim Kairos + DM per anggota). Chat per anggota dan grup. Tambah anggota tanpa batas. |
-| **Chat detail** | Kirim pesan + lampiran berkas (termasuk video). Lampiran disimpan di aplikasi, ketuk untuk membuka (video dibuka pemutar sistem). Lampiran punya status Dipakai/Selesai + tombol hapus (hanya kalau sudah selesai). |
-| **Tugas** | Daftar tugas dengan status Baru / Dikerjakan / Selesai, penanggung jawab, deadline, dan lampiran berkas. Tombol "Beri tugas" hanya untuk moderator (Bos). Tugas yang selesai otomatis menandai lampirannya sebagai selesai dipakai. |
-| **Kekurangan** | Daftar kekurangan/gap kerjaan dengan tingkat (Rendah/Sedang/Tinggi), bisa ditandai beres. |
+| **Chat** | Daftar ruang chat (grup Tim Kairos + DM per anggota). Chat per anggota dan grup. Tambah anggota tanpa batas. **Tersinkron antar perangkat lewat Firebase Realtime Database.** |
+| **Chat detail** | Kirim pesan + lampiran berkas (termasuk video). Lampiran disimpan di aplikasi (Firebase Storage + cache lokal), ketuk untuk membuka (video dibuka pemutar sistem). Lampiran punya status Dipakai/Selesai + tombol hapus (hanya kalau sudah selesai). |
+| **Tugas** | Daftar tugas dengan status Baru / Dikerjakan / Selesai, penanggung jawab, deadline, dan lampiran berkas. Tombol "Beri tugas" hanya untuk moderator (Bos). Tugas yang selesai otomatis menandai lampirannya sebagai selesai dipakai. **Tersinkron lewat Firebase.** |
+| **Kekurangan** | Daftar kekurangan/gap kerjaan dengan tingkat (Rendah/Sedang/Tinggi), bisa ditandai beres. **Tersinkron lewat Firebase.** |
 | **Akun** | Multi-akun tanpa logout (spesifikasi poin 15): semua akun Gmail, akun Muse, dan channel YouTube tersambung sekaligus, ganti akun tinggal ketuk BUKA. Lihat bawah. |
-| **Pengaturan** | Pengaturan Penghapus (lihat bawah) + daftar semua berkas dengan status dan tombol hapus. |
-| **Masuk / Daftar** | Layar pertama saat belum masuk: email + kata sandi. Menerima email provider apa saja (Outlook, Gmail, Yahoo, dll.). |
+| **Pengaturan** | Pengaturan Penghapus (lihat bawah) + daftar semua berkas dengan status dan tombol hapus. Pembersihan otomatis kini juga menghapus objeknya di Firebase Storage, bukan hanya rujukan. |
+| **Masuk / Daftar** | Layar pertama saat belum masuk: email + kata sandi. Menerima email provider apa saja (Outlook, Gmail, Yahoo, dll.). **Lewat Firebase Auth (v0.3.0).** |
 
 Anggota awal: Bos (moderator), Maren, Arka, Wei Chan, Mini Chan, Leila, Mica,
 Momo, Lee.
@@ -45,11 +45,11 @@ app/src/main/java/com/kairos/base/
 │   ├── board/
 │   │   ├── MessageBoard.kt    # Interface papan pesan (satu antarmuka, semua backend)
 │   │   ├── LocalMessageBoard.kt  # Implementasi lokal: in-memory + board.json
-│   │   └── FirebaseMessageBoard.kt # RENCANA Firebase Realtime Database (stub)
+│   │   └── FirebaseMessageBoard.kt # Firebase Realtime Database (v0.3.0, AKTIF)
 │   ├── storage/
 │   │   ├── FileStorage.kt     # Interface penyimpanan berkas
 │   │   ├── LocalFileStorage.kt   # Implementasi lokal: folder attachments/
-│   │   └── FirebaseStorageStore.kt # RENCANA Firebase Storage (stub)
+│   │   └── FirebaseStorageStore.kt # Firebase Storage (v0.3.0, AKTIF)
 │   ├── repository/KairosRepository.kt  # Aturan moderator + akses data + akun eksternal
 │   └── SeedData.kt            # Data awal (anggota, tugas, kekurangan, channel YouTube)
 └── ui/
@@ -64,14 +64,29 @@ app/src/main/java/com/kairos/base/
 ```
 
 **Papan pesan** (`MessageBoard`): semua pesan/tugas/gap mengalir lewat satu
-interface. Hari ini yang aktif adalah `LocalMessageBoard` — data tersimpan
-di `board.json` di penyimpanan internal aplikasi, jalan tanpa server.
+interface. Yang aktif sejak v0.3.0 adalah `FirebaseMessageBoard` —
+data tersinkron lewat Firebase Realtime Database (project
+`kairosbase-bff1d`), dengan cache offline (persistence) di perangkat.
+`LocalMessageBoard` (`board.json`) tetap ada sebagai fallback kalau
+Firebase tidak terkonfigurasi, dan dipakai sekali untuk migrasi data
+lama ke Firebase saat pertama kali pindah mode.
 
 **Penyimpanan berkas** (`FileStorage`): lampiran chat/tugas disimpan lewat
-satu interface. Hari ini yang aktif adalah `LocalFileStorage` — berkas ada
-di folder `attachments/` di penyimpanan internal aplikasi. **Berkas lokal
-hanya ada di perangkat itu** — belum dibagikan ke anggota lain. Untuk
-berbagi antar perangkat, sambungkan Firebase (di bawah).
+satu interface. Yang aktif sejak v0.3.0 adalah `FirebaseStorageStore` —
+berkas (termasuk video) tersimpan di Firebase Storage (`/attachments/`)
+DAN sebagai salinan cache di folder `attachments/` perangkat, supaya
+berkas yang sudah dibuka tetap bisa dibuka saat offline. Unggah yang
+gagal karena offline masuk antrean (`pending-uploads.json`) dan diunggah
+ulang otomatis saat aplikasi mulai. `LocalFileStorage` tetap ada sebagai
+fallback kalau Firebase tidak terkonfigurasi.
+
+**Autentikasi** (`AuthManager`): yang aktif sejak v0.3.0 adalah
+`FirebaseAuthManager` (Firebase Auth, email + kata sandi, provider apa
+saja). `LocalAuthManager` (`auth.json`) tetap ada sebagai fallback.
+Catatan identitas: akun Firebase di sini adalah kredensial transport
+supaya aturan database/storage (`auth != null`) terpenuhi; identitas di
+papan pesan tetap Member "bos" (moderator). Pemetaan UID Firebase ke
+Member per agen adalah langkah berikut (lihat bawah).
 
 ## Manajemen penyimpanan (spesifikasi poin 12 & 13)
 
@@ -163,15 +178,17 @@ Pendaftaran memakai **email + kata sandi** dan menerima email provider
 **apa saja** — Outlook, Gmail, Yahoo, dan lainnya. Yang diperiksa hanya
 bentuk emailnya, bukan domainnya. Bos daftar pakai email Outlook.
 
-- Hari ini yang aktif adalah `LocalAuthManager`: akun tersimpan di perangkat
-  (`auth.json`), kata sandi di-hash SHA-256, sesi tersimpan sampai keluar.
-  Ini cukup untuk pemakaian pertama / demo — **bukan keamanan produksi**.
+- Hari ini yang aktif adalah `FirebaseAuthManager`: akun tersimpan di
+  Firebase Auth, kata sandi di-hash dan ditangani Firebase, dan tersedia
+  reset kata sandi lewat email. `LocalAuthManager` (`auth.json`, hash
+  SHA-256) hanya dipakai sebagai fallback kalau Firebase tidak
+  terkonfigurasi — **bukan keamanan produksi**.
 - Jangan pernah mengunci pendaftaran hanya ke Gmail / Google sign-in.
   Google sign-in boleh ditambah nanti sebagai pilihan tambahan, bukan
   satu-satunya cara masuk.
-- Untuk pemakaian bersama antar perangkat, sambungkan Firebase Auth
-  (lihat bawah) — Firebase Auth menerima email provider apa saja secara
-  bawaan, dan menangani hash, salt, dan reset kata sandi dengan benar.
+- Untuk pemakaian bersama antar perangkat, Firebase Auth sudah aktif
+  (v0.3.0). Yang masih menunggu: pemetaan UID Firebase ke Member.id per
+  agen (saat ini satu perangkat = Member "bos").
 
 ## Cara build
 
@@ -217,52 +234,45 @@ di belakang proxy: isi `systemProp.http(s).proxyHost/Port/User/Password` di
 keputusan). Repo ini disiapkan lokal + workflow file; push dilakukan
 begitu akun pulih atau repo baru dibuat.
 
-## Menghubungkan Firebase
+## Firebase — sudah tersambung (v0.3.0)
 
-Dilakukan sekali, oleh yang memegang akun Google Bos. Tidak ada kredensial
-apa pun di repo ini — jangan pernah commit `google-services.json`
-(sudah ada di `.gitignore`).
+Project: **kairosbase** (Project ID `kairosbase-bff1d`, akun Jcbun Miler).
+Tidak ada kredensial apa pun di repo ini — jangan pernah commit
+`google-services.json` (sudah ada di `.gitignore`; di CI dipulihkan dari
+secret `GOOGLE_SERVICES_JSON_B64`, lihat `.github/workflows/android.yml`).
 
-### 1. Realtime Database (papan pesan bersama)
+Yang sudah selesai di kode (v0.3.0):
+- Plugin `com.google.gms.google-services` + Firebase BoM 33.2.0 +
+  `firebase-database-ktx`, `firebase-storage-ktx`, `firebase-auth-ktx`
+  (lihat `app/build.gradle.kts`).
+- `FirebaseMessageBoard` — papan pesan penuh lewat Realtime Database,
+  URL `https://kairosbase-bff1d-default-rtdb.firebaseio.com` (us-central1),
+  dengan persistence (cache offline) + `keepSynced`.
+- `FirebaseStorageStore` — berkas lewat Firebase Storage
+  (`/attachments/{key}__{nama-asli}`) + cache lokal + antrean unggah
+  offline (`pending-uploads.json`, diunggah ulang saat aplikasi mulai).
+- `FirebaseAuthManager` — masuk/daftar email + kata sandi (provider apa saja).
+- `KairosBaseApp` — pakai Firebase kalau `google-services.json` ada di
+  build, kalau tidak jatuh ke mode lokal. Data lokal lama (board.json
+  v0.2) dimigrasikan sekali ke Firebase; seed diulang setelah masuk
+  (kalau aturan mengharuskan auth).
+- Pembersihan otomatis kini juga menghapus objek di Storage (TODO lama
+  selesai).
 
-1. Firebase Console → buat project baru, mis. `kairosbase`.
-2. Build → Realtime Database → buat database, lokasi `asia-southeast1`,
-   mode "locked mode". Atur Rules agar hanya pengguna yang masuk yang bisa
-   baca/tulis:
+### Yang masih harus dilakukan di console (oleh yang memegang akun Google Bos)
+
+1. **Realtime Database** — Build → Realtime Database → buat database,
+   lokasi `us-central1` (URL-nya sudah dipakai kode:
+   `https://kairosbase-bff1d-default-rtdb.firebaseio.com`). Atur Rules
+   agar hanya pengguna yang masuk yang bisa baca/tulis:
    ```json
    { "rules": { ".read": "auth != null", ".write": "auth != null" } }
    ```
-3. Daftarkan aplikasi Android dengan package `com.kairos.base`, unduh
-   `google-services.json`, letakkan di `app/`.
-4. Di `app/build.gradle.kts`: hapus komentar pada baris Firebase
-   (`firebase-bom` + `firebase-database-ktx`); tambahkan plugin
-   `com.google.gms.google-services` di root `build.gradle.kts`.
-5. Di `FirebaseMessageBoard.kt`: hapus komentar pada kode di tiap metode.
-6. Di `KairosBaseApp.kt`: ganti pembuatan board menjadi
-   `FirebaseMessageBoard(databaseUrl)` — URL diisi dari BuildConfig /
-   `local.properties`, jangan tulis langsung di kode.
-
-Struktur data yang diusulkan: `/members/{id}`, `/rooms/{id}`,
-`/messages/{roomId}/{messageId}`, `/tasks/{id}`, `/gaps/{id}`.
-
-### 3. Firebase Auth (masuk / daftar bersama)
-
-1. Di project Firebase yang sama, buka Authentication → Sign-in method →
-   aktifkan **Email/Password**. (Tidak perlu mengaktifkan Google sign-in —
-   email/kata sandi adalah jalur utama.)
-2. `google-services.json` sudah di `app/` dari langkah 1.
-3. Di `app/build.gradle.kts`: hapus komentar pada `firebase-auth-ktx`.
-4. Di `FirebaseAuthManager.kt`: hapus komentar pada kode di tiap metode.
-5. Di `KairosBaseApp.kt`: ganti pembuatan auth menjadi
-   `FirebaseAuthManager()`.
-6. Pemetaan identitas: UID Firebase Auth harus dipetakan ke Member.id di
-   papan pesan (mis. simpan `/members/{uid}` di Realtime Database saat
-   pertama kali daftar) supaya pesan Bos tetap tercatat sebagai Bos.
-
-### 2. Firebase Storage (berkas bersama, termasuk video)
-
-1. Di project Firebase yang sama, aktifkan Storage (lokasi bucket sama).
-2. Atur Rules Storage agar hanya pengguna yang masuk yang bisa baca/tulis:
+   Catatan: kalau database dibuat di region lain, URL-nya berubah —
+   sesuaikan konstanta `FIREBASE_DATABASE_URL` di `KairosBaseApp.kt`.
+2. **Storage** — aktifkan Storage (bucket
+   `kairosbase-bff1d.firebasestorage.app`). Atur Rules Storage agar hanya
+   pengguna yang masuk yang bisa baca/tulis:
    ```
    rules_version = '2';
    service firebase.storage {
@@ -273,13 +283,21 @@ Struktur data yang diusulkan: `/members/{id}`, `/rooms/{id}`,
      }
    }
    ```
-3. Di `app/build.gradle.kts`: hapus komentar pada `firebase-storage-ktx`.
-4. Di `FirebaseStorageStore.kt`: hapus komentar pada kode di tiap metode.
-5. Di `KairosBaseApp.kt`: ganti pembuatan storage menjadi
-   `FirebaseStorageStore()`.
+3. **Authentication** — Authentication → Sign-in method → aktifkan
+   **Email/Password**. (Tidak perlu mengaktifkan Google sign-in —
+   email/kata sandi adalah jalur utama.)
+4. **Secret CI** — isi secret repo `GOOGLE_SERVICES_JSON_B64` (base64
+   dari isi `app/google-services.json`) di repo Settings → Secrets →
+   Actions, supaya build GitHub Actions bisa jalan. Cara:
+   `base64 -w0 app/google-services.json`, paste hasilnya sebagai secret.
+5. **Daftar pertama** — setelah APK v0.3.0 terpasang, daftar lewat layar
+   Masuk dengan email Bos (Outlook). Akun Firebase itu hanya kredensial
+   transport; identitas di papan pesan tetap Member "bos" (moderator).
+   Pemetaan UID Firebase ke Member.id per agen adalah langkah berikut.
 
-Struktur yang diusulkan: `/attachments/{key}__{nama-asli}` — metadata
-(nama, mime, ukuran) sudah tersimpan di pesan/tugas yang merujuknya.
+Struktur data di Realtime Database: `/members/{id}`, `/rooms/{id}`,
+`/messages/{roomId}/{messageId}`, `/tasks/{id}`, `/gaps/{id}`,
+`/settings/deletion`.
 
 ### Batas paket gratis Firebase — penting
 
@@ -294,17 +312,19 @@ disinkronkan — tapi itu mengubah spesifikasi, tanyakan dulu ke Bos.
 
 ## Yang masih menunggu
 
+- [ ] **Console Firebase (oleh Bos):** buat Realtime Database (us-central1)
+      + Storage + aktifkan Email/Password + atur Rules (auth != null) +
+      isi secret CI `GOOGLE_SERVICES_JSON_B64` — lihat "Firebase" di atas.
 - [ ] Google Cloud OAuth client + persetujuan Google (Gmail API & YouTube Data API v3) — supaya Gmail/YouTube di layar Akun benar-benar jalan (lihat "Multi-akun tanpa logout").
 - [ ] Pindahkan penyimpanan token ke EncryptedSharedPreferences sebelum token OAuth asli dipakai.
-- [ ] Firebase Realtime Database + Storage dihubungkan (butuh akun Google Bos).
-- [ ] Firebase Auth dihubungkan (butuh akun Google Bos; aktifkan Email/Password).
-- [ ] Push ke GitHub (menunggu akun `putriikaory-byte` pulih; akun baru `momokairos` sudah dibuat 5 Des 2026).
-- [ ] Verifikasi build `./gradlew assembleDebug` di mesin yang punya Android SDK
-      (di VM ini terhalang sandbox: TCP JVM diblokir — lihat "Cara build").
+- [ ] Pemetaan UID Firebase Auth ke Member.id per agen (saat ini satu
+      perangkat = Member "bos"; tiap agen masuk dengan akun Firebase
+      sendiri adalah langkah berikut).
+- [ ] Push v0.3.0 ke GitHub (repo `momokairos/kairosbase`) + verifikasi
+      build APK lewat GitHub Actions (build lokal di VM ini terhalang
+      sandbox: TCP JVM diblokir — lihat "Cara build").
 - [ ] (Nanti) Pemutar video di dalam aplikasi (saat ini video dibuka pemutar
       sistem lewat FileProvider).
 - [ ] (Nanti) Tanda pesan belum dibaca / hitung Inbox.
 - [ ] (Nanti) Parser deadline yang lebih pintar (saat ini format
       `yyyy-MM-dd HH:mm`).
-- [ ] (Nanti) Saat Firebase aktif, pembersihan otomatis juga harus menghapus
-      objek di Storage, bukan hanya rujukannya (lihat `runAutoCleanup`).

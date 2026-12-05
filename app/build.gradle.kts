@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -12,8 +13,8 @@ android {
         applicationId = "com.kairos.base"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     buildTypes {
@@ -69,10 +70,14 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
-    // Firebase Realtime Database — RENCANA, BELUM DIAKTIFKAN.
-    // Aktifkan hanya setelah mengikuti README bagian "Menghubungkan Firebase".
-    // implementation(platform("com.google.firebase:firebase-bom:33.2.0"))
-    // implementation("com.google.firebase:firebase-database-ktx")
-    // implementation("com.google.firebase:firebase-storage-ktx")
-    // implementation("com.google.firebase:firebase-auth-ktx")
+    // Firebase (v0.3.0) — papan pesan + berkas + auth tersinkron antar perangkat.
+    // Butuh google-services.json di app/ (di-.gitignore; di CI dipulihkan dari
+    // secret GOOGLE_SERVICES_JSON_B64). Tanpa file itu, build gagal — sengaja,
+    // supaya tidak ada build yang jalan tanpa konfigurasi Firebase.
+    implementation(platform("com.google.firebase:firebase-bom:33.2.0"))
+    implementation("com.google.firebase:firebase-database-ktx")
+    implementation("com.google.firebase:firebase-storage-ktx")
+    implementation("com.google.firebase:firebase-auth-ktx")
+    // .await() untuk Task Firebase (dipakai FirebaseMessageBoard/AuthManager).
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 }

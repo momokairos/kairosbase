@@ -1,5 +1,6 @@
 # Build APK debug setiap push / pull request ke main.
-# TIDAK butuh secret apa pun untuk build debug.
+# BUTUH secret repo GOOGLE_SERVICES_JSON_B64 (base64 dari isi
+# google-services.json) — file itu TIDAK ada di repo (di-.gitignore).
 # Repo: momokairos/kairosbase (akun baru; akun lama putriikaory-byte ditangguhkan, banding ticket 5098729).
 name: Android CI
 
@@ -15,6 +16,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Restore google-services.json from secret
+        # google-services.json TIDAK di-commit (berisi kredensial Firebase).
+        # Dipulihkan dari secret repo GOOGLE_SERVICES_JSON_B64.
+        # Cara mengisi secret (sekali, di mesin Bos):
+        #   base64 -w0 app/google-services.json
+        # lalu paste hasilnya di repo Settings → Secrets and variables →
+        # Actions → New repository secret, nama: GOOGLE_SERVICES_JSON_B64.
+        run: |
+          if [ -z "${{ secrets.GOOGLE_SERVICES_JSON_B64 }}" ]; then
+            echo "ERROR: secret GOOGLE_SERVICES_JSON_B64 belum diisi di repo Settings → Secrets → Actions." >&2
+            exit 1
+          fi
+          echo "${{ secrets.GOOGLE_SERVICES_JSON_B64 }}" | base64 -d > app/google-services.json
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4

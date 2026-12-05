@@ -17,10 +17,11 @@ data class AuthAccount(
  *
  * Implementasi yang tersedia:
  * - [LocalAuthManager]: email + kata sandi di perangkat (lihat file itu
- *   untuk batasannya). Dipakai sebagai default sampai Firebase Auth
- *   dihubungkan.
- * - [FirebaseAuthManager]: rencana Firebase Auth email/kata sandi —
- *   Firebase Auth memang menerima email provider apa saja secara bawaan.
+ *   untuk batasannya). Dipakai sebagai fallback kalau Firebase tidak
+ *   terkonfigurasi.
+ * - [FirebaseAuthManager]: Firebase Auth email/kata sandi (v0.3.0,
+ *   AKTIF) — Firebase Auth memang menerima email provider apa saja
+ *   secara bawaan.
  */
 interface AuthManager {
     /** Akun yang sedang masuk; null = belum masuk. */

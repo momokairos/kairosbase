@@ -4,4 +4,8 @@ plugins {
     id("com.android.application") version "8.5.2" apply false
     id("org.jetbrains.kotlin.android") version "1.9.24" apply false
     id("org.jetbrains.kotlin.plugin.serialization") version "1.9.24" apply false
+    // Firebase (v0.3.0): google-services.json TIDAK ada di repo (di-.gitignore).
+    // Di CI, file itu dipulihkan dari secret GOOGLE_SERVICES_JSON_B64
+    // (lihat .github/workflows/android.yml).
+    id("com.google.gms.google-services") version "4.4.2" apply false
 }

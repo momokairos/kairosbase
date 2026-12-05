@@ -17,11 +17,11 @@ import kotlinx.coroutines.flow.StateFlow
  * Implementasi yang tersedia:
  * - [LocalMessageBoard]: papan lokal (in-memory + file JSON di penyimpanan
  *   aplikasi). Jalan mandiri tanpa server, tanpa akun, tanpa izin apa pun.
- *   Dipakai sebagai default sampai Firebase dihubungkan.
- * - [FirebaseMessageBoard]: rencana papan bersama lewat Firebase Realtime
- *   Database (lihat file itu + README bagian "Menghubungkan Firebase").
- *   Implementasi ini TERLEPAS dari GitHub — tidak ada kartu persetujuan
- *   GitHub di jalur ini.
+ *   Dipakai sebagai fallback kalau Firebase tidak terkonfigurasi.
+ * - [FirebaseMessageBoard]: papan bersama lewat Firebase Realtime
+ *   Database (v0.3.0, AKTIF — lihat file itu + README bagian
+ *   "Menghubungkan Firebase"). Implementasi ini TERLEPAS dari GitHub —
+ *   tidak ada kartu persetujuan GitHub di jalur ini.
  */
 interface MessageBoard {
     val members: StateFlow<List<Member>>

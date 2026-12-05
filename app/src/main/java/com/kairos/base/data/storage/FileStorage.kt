@@ -20,9 +20,11 @@ data class StoredFile(
  * Implementasi yang tersedia:
  * - [LocalFileStorage]: berkas disimpan di penyimpanan internal perangkat
  *   (folder `attachments/` di filesDir). Jalan mandiri tanpa server.
- *   Dipakai sebagai default sampai Firebase Storage dihubungkan.
- * - [FirebaseStorageStore]: rencana penyimpanan bersama lewat Firebase
- *   Storage (lihat file itu + README bagian "Menghubungkan Firebase").
+ *   Dipakai sebagai fallback kalau Firebase tidak terkonfigurasi, dan
+ *   sebagai cache lokal untuk [FirebaseStorageStore].
+ * - [FirebaseStorageStore]: penyimpanan bersama lewat Firebase Storage
+ *   (v0.3.0, AKTIF — lihat file itu + README bagian "Menghubungkan
+ *   Firebase").
  */
 interface FileStorage {
 

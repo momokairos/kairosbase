@@ -38,7 +38,8 @@ private data class AuthState(
  *
  * BATAS (jujur): ini BUKAN keamanan produksi. Hash SHA-256 tanpa salt
  * per-akun dan file tersimpan di perangkat hanya cukup untuk pemakaian
- * pertama / demo. Untuk pemakaian bersama antar perangkat, sambungkan
+ * pertama / demo. Dipakai sebagai fallback kalau Firebase tidak
+ * terkonfigurasi; kalau Firebase aktif, yang dipakai adalah
  * [FirebaseAuthManager] (Firebase Auth menangani hash, salt, dan reset
  * kata sandi dengan benar). Jangan pernah memakai auth lokal ini untuk
  * data sensitif.

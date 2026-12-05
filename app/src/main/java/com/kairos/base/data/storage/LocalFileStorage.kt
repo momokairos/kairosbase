@@ -12,8 +12,9 @@ import java.util.UUID
  *
  * - Jalan mandiri: tanpa server, tanpa akun, tanpa internet.
  * - Berkas HANYA ada di perangkat ini — belum dibagikan ke anggota lain.
- *   Untuk berbagi antar perangkat, sambungkan [FirebaseStorageStore]
- *   (lihat README bagian "Menghubungkan Firebase").
+ *   Untuk berbagi antar perangkat, yang aktif adalah [FirebaseStorageStore]
+ *   (lihat README bagian "Menghubungkan Firebase"); kelas ini juga
+ *   dipakai sebagai cache lokal oleh FirebaseStorageStore.
  * - Nama file di disk: `<uuid>__<nama-asli-yang-dibersihkan>` supaya tidak
  *   bentrok dan tidak ada karakter jalur yang berbahaya.
  */

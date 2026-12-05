@@ -1,5 +1,6 @@
 package com.kairos.base
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kairos.base.data.model.AccountType
@@ -41,18 +42,38 @@ class KairosViewModel(
         viewModelScope.launch { repository.sendMessage(roomId, text) }
     }
 
-    /** Kirim berkas (termasuk video) sebagai pesan chat. */
+    /**
+     * Kirim berkas (termasuk video) sebagai pesan chat. Di mode Firebase,
+     * unggah bisa gagal saat offline — berkas tetap tersimpan di cache
+     * lokal dan diunggah ulang otomatis (lihat FirebaseStorageStore),
+     * tapi pesan lampirannya tidak terkirim; kegagalan hanya dicatat
+     * supaya aplikasi tidak crash.
+     */
     fun sendAttachment(roomId: String, name: String, mimeType: String, input: java.io.InputStream) {
-        viewModelScope.launch { repository.sendAttachment(roomId, name, mimeType, input) }
+        viewModelScope.launch {
+            try {
+                repository.sendAttachment(roomId, name, mimeType, input)
+            } catch (e: Exception) {
+                Log.w(TAG, "Gagal kirim lampiran '$name': ${e.message}")
+            }
+        }
     }
 
-    /** Simpan berkas saja (mis. lampiran tugas) — kembalikan info tersimpannya. */
+    /**
+     * Simpan berkas saja (mis. lampiran tugas) — kembalikan info
+     * tersimpannya, atau null kalau gagal (mis. offline di mode Firebase).
+     */
     suspend fun storeAttachment(
         name: String,
         mimeType: String,
         input: java.io.InputStream,
-    ): com.kairos.base.data.storage.StoredFile {
-        return repository.storeAttachment(name, mimeType, input)
+    ): com.kairos.base.data.storage.StoredFile? {
+        return try {
+            repository.storeAttachment(name, mimeType, input)
+        } catch (e: Exception) {
+            Log.w(TAG, "Gagal simpan lampiran '$name': ${e.message}")
+            null
+        }
     }
 
     /** Ambil file lokal untuk lampiran [key] (untuk dibuka pemutar/aplikasi lain). */
@@ -222,5 +243,9 @@ class KairosViewModel(
     /** Buka DM dengan satu anggota (buatkan ruangnya kalau belum ada) — tombol BUKA akun Muse. */
     fun openDmFor(memberId: String, onOpen: (String) -> Unit) {
         viewModelScope.launch { onOpen(repository.dmRoomIdFor(memberId)) }
+    }
+
+    companion object {
+        private const val TAG = "KairosViewModel"
     }
 }

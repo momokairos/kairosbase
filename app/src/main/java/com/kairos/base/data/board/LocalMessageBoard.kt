@@ -42,11 +42,12 @@ data class BoardState(
  *
  * - Jalan mandiri: tanpa server, tanpa akun, tanpa internet.
  * - Tidak ada batas jumlah anggota — tambah 30+ akun pun bisa.
- * - Cocok untuk pemakaian pertama / demo, dan sebagai fallback saat
- *   Firebase belum dihubungkan.
+ * - Dipakai sebagai fallback kalau Firebase tidak terkonfigurasi
+ *   (lihat KairosBaseApp), dan sebagai sumber migrasi sekali saat
+ *   pertama kali pindah ke mode Firebase.
  *
  * Untuk mode multi-perangkat (Bos di HP, agen di komputer masing-masing),
- * ganti implementasi ini dengan [FirebaseMessageBoard] (lihat README).
+ * yang aktif adalah [FirebaseMessageBoard] (lihat README).
  */
 class LocalMessageBoard(
     private val storageFile: File,
