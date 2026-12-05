@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Huruf K (Kairos) dari tiga garis tebal, warna hijau khas tombol BUKA. -->
+    <path
+        android:strokeColor="#22C55E"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:pathData="M42,28 L42,80" />
+    <path
+        android:strokeColor="#22C55E"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:pathData="M42,54 L74,28" />
+    <path
+        android:strokeColor="#22C55E"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:pathData="M42,54 L74,80" />
+</vector>
